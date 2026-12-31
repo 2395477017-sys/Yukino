@@ -154,8 +154,8 @@ pub fn run() {
                     if let Ok(hwnd) = win.hwnd() {
                         win32::apply_no_activate(hwnd);
                         win32::set_topmost(hwnd, true);
+                        win32::set_ignore_cursor_events_raw(hwnd, true);
                     }
-                    let _ = win.set_ignore_cursor_events(true);
                 }
             }
             state.runtime.pet_ignore_events.store(true, Ordering::SeqCst);

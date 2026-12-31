@@ -21,7 +21,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     IsWindowVisible, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow,
     GWL_EXSTYLE, HWND_NOTOPMOST, HWND_TOPMOST, MONITORINFOF_PRIMARY, SWP_FRAMECHANGED,
     SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SW_HIDE, SW_SHOWNOACTIVATE,
-    WINDOW_EX_STYLE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WINDOW_EX_STYLE, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -216,6 +216,38 @@ pub fn bring_to_foreground(hwnd: HWND) {
     }
     unsafe {
         let _ = SetForegroundWindow(hwnd);
+    }
+}
+
+/// Toggle click-through directly via Win32, preserving every other extended
+/// style (NOACTIVATE / TOOLWINDOW / LAYERED / TOPMOST) and visibility.
+///
+/// We intentionally do NOT use Tauri/Tao's `set_ignore_cursor_events` here:
+/// Tao rewrites the whole GWL_EXSTYLE and re-applies its internal VISIBLE flag,
+/// which is false for windows shown via `ShowWindow(SW_SHOWNOACTIVATE)` — that
+/// would hide the pet the moment the cursor touches it.
+pub fn set_ignore_cursor_events_raw(hwnd: HWND, ignore: bool) {
+    unsafe {
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+        let new_ex = if ignore {
+            ex | WS_EX_TRANSPARENT.0 | WS_EX_LAYERED.0
+        } else {
+            // Keep WS_EX_LAYERED: it is part of the transparent composition
+            // setup; only WS_EX_TRANSPARENT controls hit-testing.
+            ex & !WS_EX_TRANSPARENT.0
+        };
+        if new_ex != ex {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, new_ex as isize);
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+        }
     }
 }
 

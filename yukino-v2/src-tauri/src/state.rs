@@ -328,6 +328,14 @@ pub fn move_windows_fast(app: &AppHandle, state: &AppState) {
     }
 }
 
+fn set_click_through_raw(app: &AppHandle, label: &str, ignore: bool) {
+    if let Some(win) = app.get_webview_window(label) {
+        if let Ok(hwnd) = win.hwnd() {
+            win32::set_ignore_cursor_events_raw(hwnd, ignore);
+        }
+    }
+}
+
 pub fn apply_pet_interactive(app: &AppHandle, state: &AppState, interactive: bool) {
     let rt = &state.runtime;
     let (hide, clickthrough, _, _) = yield_decision(state);
@@ -338,9 +346,7 @@ pub fn apply_pet_interactive(app: &AppHandle, state: &AppState, interactive: boo
         && !rt.dragging.load(Ordering::Relaxed);
     let ignore = !allow;
     if rt.pet_ignore_events.swap(ignore, Ordering::SeqCst) != ignore {
-        if let Some(win) = app.get_webview_window("pet") {
-            let _ = win.set_ignore_cursor_events(ignore);
-        }
+        set_click_through_raw(app, "pet", ignore);
     }
     rt.pet_interactive.store(allow, Ordering::Relaxed);
 }
@@ -354,9 +360,7 @@ pub fn apply_overlay_interactive(app: &AppHandle, state: &AppState, interactive:
         && !rt.force_click_through.load(Ordering::Relaxed);
     let ignore = !allow;
     if rt.overlay_ignore_events.swap(ignore, Ordering::SeqCst) != ignore {
-        if let Some(win) = app.get_webview_window("overlay") {
-            let _ = win.set_ignore_cursor_events(ignore);
-        }
+        set_click_through_raw(app, "overlay", ignore);
     }
     rt.overlay_interactive.store(allow, Ordering::Relaxed);
 }
@@ -394,12 +398,8 @@ pub fn apply_yield_state(app: &AppHandle, state: &AppState) {
         // Force click-through while hidden / fullscreen-clickthrough.
         rt.pet_ignore_events.store(true, Ordering::SeqCst);
         rt.overlay_ignore_events.store(true, Ordering::SeqCst);
-        if let Some(win) = app.get_webview_window("pet") {
-            let _ = win.set_ignore_cursor_events(true);
-        }
-        if let Some(win) = app.get_webview_window("overlay") {
-            let _ = win.set_ignore_cursor_events(true);
-        }
+        set_click_through_raw(app, "pet", true);
+        set_click_through_raw(app, "overlay", true);
         rt.pet_interactive.store(false, Ordering::Relaxed);
         rt.overlay_interactive.store(false, Ordering::Relaxed);
     } else if !hide {
