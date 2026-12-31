@@ -1,0 +1,421 @@
+<Window x:Class="Yukino.Presentation.Views.ChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="雪乃・中日翻译"
+        Width="470" Height="708"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        SnapsToDevicePixels="True" UseLayoutRounding="True"
+        FontFamily="Microsoft YaHei UI, Microsoft YaHei">
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="GlassShadow" BlurRadius="16" ShadowDepth="4" Opacity="0.22" Color="#4B78D9"/>
+        <DropShadowEffect x:Key="BubbleShadow" BlurRadius="10" ShadowDepth="3" Opacity="0.15" Color="#6174B3"/>
+
+        <!-- 顶部胶囊内的小链接按钮 -->
+        <Style x:Key="LinkBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="#3C4F8F"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="Transparent" CornerRadius="12" Padding="9,4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#4D8FB8FF"/>
+                                <Setter Property="Foreground" Value="#346FE8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 细薄玻璃滚动条 -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="7"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent" Width="7">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" Focusable="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#8CB6CBE6" CornerRadius="3" Margin="1,0"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" Focusable="False"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 玻璃右键菜单 -->
+        <Style x:Key="GlassMenu" TargetType="ContextMenu">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#FBFDFF" CornerRadius="14" BorderBrush="#DCE7F7"
+                                BorderThickness="1.5" Padding="6" MinWidth="120">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.22" Color="#4B78D9"/>
+                            </Border.Effect>
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GlassMenuItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#33477F"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="bg" Background="Transparent" CornerRadius="9" Padding="14,8">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#EAF1FB"/>
+                                <Setter Property="Foreground" Value="#346FE8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Width="470" Height="708" MouseLeftButtonDown="Root_MouseDown">
+        <Grid.Clip>
+            <RectangleGeometry Rect="0,0,470,708" RadiusX="40" RadiusY="40"/>
+        </Grid.Clip>
+
+        <!-- 整窗背景插画（雪乃樱花教室） -->
+        <Image Source="pack://application:,,,/Assets/Backgrounds/classroom.png" Stretch="UniformToFill"/>
+
+        <!-- 磨砂层：左侧浓、右侧透（露出雪乃） -->
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#EAF3FBFF" Offset="0"/>
+                    <GradientStop Color="#D8EAF6FF" Offset="0.40"/>
+                    <GradientStop Color="#8CE4EFFF" Offset="0.63"/>
+                    <GradientStop Color="#00E4EEFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 底部磨砂（保证输入区可读） -->
+        <Border IsHitTestVisible="False" VerticalAlignment="Bottom" Height="320">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#00E4EBFF" Offset="0"/>
+                    <GradientStop Color="#A6E6EDFB" Offset="0.5"/>
+                    <GradientStop Color="#EDEEF4FF" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 内白描边大卡 -->
+        <Border Margin="12" CornerRadius="34" BorderBrush="#D9FFFFFF" BorderThickness="2" IsHitTestVisible="False"/>
+
+        <!-- 内容区 -->
+        <Grid Margin="24,20,24,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 顶部：徽标 + 标题 + 右上角胶囊 -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="46" Height="46" CornerRadius="23">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#76A8FF" Offset="0"/>
+                                <GradientStop Color="#2163E8" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border BorderBrush="#FFFFFF" BorderThickness="2.5" CornerRadius="23">
+                            <TextBlock Text="雪" FontSize="21" FontWeight="Bold"
+                                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="雪ノ下 雪乃" FontSize="19" FontWeight="Bold" Foreground="#28376D"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 右上角玻璃胶囊：设置 / 最小化 / 关闭 -->
+                <Border Grid.Column="1" CornerRadius="18" Background="#8CFFFFFF"
+                        BorderBrush="#B3FFFFFF" BorderThickness="1.5" Padding="5,3"
+                        VerticalAlignment="Top" Effect="{StaticResource BubbleShadow}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource LinkBtn}" Content="设置" Click="Settings_Click"/>
+                        <Button Style="{StaticResource LinkBtn}" Content="—" Click="Minimize_Click"/>
+                        <Button Style="{StaticResource LinkBtn}" Content="×" Click="Close_Click"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 消息区：磨砂玻璃面板（雪乃在背后若隐若现） -->
+            <Grid Grid.Row="1" Margin="0,10,0,0">
+                <!-- 樱花点缀 -->
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse Canvas.Left="352" Canvas.Top="10" Width="12" Height="19" Fill="#F6D1EF" Opacity="0.65">
+                        <Ellipse.RenderTransform><RotateTransform Angle="20"/></Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Ellipse Canvas.Left="366" Canvas.Top="24" Width="8" Height="13" Fill="#F18BB4" Opacity="0.6">
+                        <Ellipse.RenderTransform><RotateTransform Angle="-28"/></Ellipse.RenderTransform>
+                    </Ellipse>
+                </Canvas>
+
+                <Border Background="#9FE0ECFF" CornerRadius="26" BorderBrush="#CEFFFFFF"
+                        BorderThickness="2" Effect="{StaticResource GlassShadow}">
+                    <Border.ContextMenu>
+                        <ContextMenu Style="{StaticResource GlassMenu}">
+                            <MenuItem Header="清空对话" Style="{StaticResource GlassMenuItem}" Click="ClearMessages_Click"/>
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <DockPanel Margin="6,8,6,8">
+                        <Button DockPanel.Dock="Top" Content="加载更早记录" Margin="6,0,6,4"
+                                Click="LoadEarlier_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Foreground" Value="#346FE8"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasMoreHistory}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <ListBox x:Name="MessagesList" ItemsSource="{Binding Messages}"
+                                 Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.CanContentScroll="True"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <ContentPresenter HorizontalAlignment="Stretch"/>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="6,5" Padding="13,9" MaxWidth="330" CornerRadius="18"
+                                            Effect="{StaticResource BubbleShadow}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                <Setter Property="BorderThickness" Value="1.5"/>
+                                                <Setter Property="BorderBrush" Value="#DCE9FFFF"/>
+                                                <Setter Property="Background">
+                                                    <Setter.Value>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#F4F9FFFF" Offset="0"/>
+                                                            <GradientStop Color="#E2EEFAFF" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Role}" Value="User">
+                                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                        <Setter Property="BorderBrush" Value="#CFE2FFFF"/>
+                                                        <Setter Property="Background">
+                                                            <Setter.Value>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                                    <GradientStop Color="#DCEAFFFF" Offset="0"/>
+                                                                    <GradientStop Color="#C6DCF8FF" Offset="1"/>
+                                                                </LinearGradientBrush>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                                        <Setter Property="BorderBrush" Value="#F2C3D2"/>
+                                                        <Setter Property="Background" Value="#FBE3EAFF"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Content}" TextWrapping="Wrap"
+                                                       FontSize="14" Foreground="#28376D"/>
+                                            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"
+                                                       FontSize="12" Foreground="#B0324F" Margin="0,4,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding StatusText}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 输入区：玻璃卡 + 蓝色渐变大胶囊 -->
+            <Border Grid.Row="2" Margin="0,12,0,0" Background="#F5F9FF" CornerRadius="26"
+                    BorderBrush="#DCE7F7" BorderThickness="1.5" Padding="8"
+                    Effect="{StaticResource GlassShadow}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0" x:Name="InputBox"
+                             Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                             BorderThickness="0" AcceptsReturn="True" TextWrapping="Wrap"
+                             Height="46" VerticalScrollBarVisibility="Auto" Padding="10,6"
+                             Background="Transparent" Foreground="#28376D" FontSize="14"
+                             VerticalContentAlignment="Center"
+                             PreviewKeyDown="InputBox_PreviewKeyDown"/>
+
+                    <Button Grid.Column="1" Content="停止" Width="64" Height="40" Margin="8,0,0,0"
+                            Background="#E9F0FB" Foreground="#33477F" BorderBrush="#B9CFEE"
+                            BorderThickness="1.5" Cursor="Hand" Command="{Binding StopCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="20">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsGenerating}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#D8E7FA"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Grid.Column="2" Content="翻译" Width="88" Height="44" Margin="8,0,0,0"
+                            Foreground="White" BorderThickness="0" Cursor="Hand"
+                            FontSize="15" FontWeight="SemiBold" FocusVisualStyle="{x:Null}"
+                            Command="{Binding SendCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#79B6FF" Offset="0"/>
+                                            <GradientStop Color="#2364DB" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Border Background="{TemplateBinding Background}"
+                                                        BorderBrush="#EDFFFFFF" BorderThickness="2"
+                                                        CornerRadius="22" Effect="{StaticResource GlassShadow}"/>
+                                                <Border Margin="5,3,5,0" VerticalAlignment="Top" Height="16"
+                                                        CornerRadius="12,12,6,6" IsHitTestVisible="False">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                            <GradientStop Color="#55FFFFFF" Offset="0"/>
+                                                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background">
+                                            <Setter.Value>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#98C7FF" Offset="0"/>
+                                                    <GradientStop Color="#3278EC" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter Property="Background">
+                                            <Setter.Value>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#5C95F0" Offset="0"/>
+                                                    <GradientStop Color="#1E54C0" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

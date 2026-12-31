@@ -1,0 +1,21 @@
+{
+  "id": "yukinoshita-yukino",
+  "displayName": "雪之下雪乃",
+  "description": "日本語で応対する、冷静で辛辣だが優しいアニメ風の少女ペット。誤りは率直に正し、時々可愛らしさを見せる。",
+  "spriteVersionNumber": 4,
+  "frameWidth": 384,
+  "frameHeight": 416,
+  "frameCount": 8,
+  "frameIntervalMs": 165,
+  "animations": [
+    "idle",
+    "thinking",
+    "reading",
+    "resting",
+    "greet",
+    "headpat",
+    "happy",
+    "walk"
+  ],
+  "filePattern": "frame-{animation}-{index:00}.png"
+}

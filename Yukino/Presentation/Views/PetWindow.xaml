@@ -1,0 +1,235 @@
+<Window x:Class="Yukino.Presentation.Views.PetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+
+        Width="120"
+        Height="210"
+        WindowStyle="None"
+        Title="雪乃 · 桌宠"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+
+        Topmost="True"
+        ShowInTaskbar="False"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseLeftButtonUp="Window_MouseLeftButtonUp"
+        MouseMove="Window_MouseMove"
+        MouseRightButtonDown="Window_MouseRightButtonDown">
+
+    <Window.Resources>
+        <Style x:Key="YukinoMenuSeparatorStyle" TargetType="Separator">
+            <Setter Property="Margin" Value="10,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#E4ECF1" SnapsToDevicePixels="True" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="YukinoMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#253344" />
+            <Setter Property="FontFamily" Value="Yu Gothic UI, Microsoft YaHei UI" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="8,6,12,6" />
+            <Setter Property="MinWidth" Value="136" />
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid SnapsToDevicePixels="True">
+                            <Border x:Name="ItemBorder"
+                                    Background="Transparent"
+                                    CornerRadius="7"
+                                    Padding="{TemplateBinding Padding}"
+                                    Margin="0,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="18" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Path x:Name="CheckMark"
+                                          Grid.Column="0"
+                                          Data="M 1,4.5 L 3.8,7.2 L 9,1.5"
+                                          Stroke="#294A49"
+                                          StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Left"
+                                          Visibility="Collapsed" />
+
+                                    <ContentPresenter Grid.Column="1"
+                                                      ContentSource="Header"
+                                                      RecognizesAccessKey="True"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Left" />
+
+                                    <Path x:Name="SubmenuArrow"
+                                          Grid.Column="2"
+                                          Data="M 0,0 L 4.5,3.5 L 0,7 Z"
+                                          Fill="#7A8C9C"
+                                          Margin="14,0,0,0"
+                                          VerticalAlignment="Center"
+                                          Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Placement="Right"
+                                   HorizontalOffset="-6"
+                                   VerticalOffset="-8"
+                                   PopupAnimation="Fade">
+                                <Border Margin="8,6,12,14"
+                                        Padding="5"
+                                        Background="#FAFFFFFF"
+                                        BorderBrush="#CBD6E0"
+                                        BorderThickness="1"
+                                        CornerRadius="12">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="16"
+                                                          ShadowDepth="4"
+                                                          Direction="270"
+                                                          Opacity="0.14"
+                                                          Color="#1E293B" />
+                                    </Border.Effect>
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Role" Value="SubmenuHeader">
+                                <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#EAF2F5" />
+                                <Setter Property="Foreground" Value="#1B3A39" />
+                                <Setter TargetName="SubmenuArrow" Property="Fill" Value="#294A49" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#A0AEBC" />
+                                <Setter TargetName="CheckMark" Property="Stroke" Value="#A0AEBC" />
+                                <Setter TargetName="SubmenuArrow" Property="Fill" Value="#C4CED8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="YukinoContextMenuStyle" TargetType="ContextMenu">
+            <Setter Property="HasDropShadow" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Margin="8,6,12,14"
+                                Padding="5"
+                                Background="#FAFFFFFF"
+                                BorderBrush="#CBD6E0"
+                                BorderThickness="1"
+                                CornerRadius="12">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="16"
+                                                  ShadowDepth="4"
+                                                  Direction="270"
+                                                  Opacity="0.14"
+                                                  Color="#1E293B" />
+                            </Border.Effect>
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid x:Name="PetVisual"
+              Width="120" Height="130"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Bottom"
+              RenderTransformOrigin="0.5,0.976">
+            <Image x:Name="PetImageBack"
+                   Width="120" Height="130" Stretch="Uniform"
+                   IsHitTestVisible="False"
+                   SnapsToDevicePixels="True"
+                   UseLayoutRounding="True"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+            <Image x:Name="PetImage"
+                   Width="120" Height="130" Stretch="Uniform"
+                   SnapsToDevicePixels="True"
+                   UseLayoutRounding="True"
+                   RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.ContextMenu>
+                    <ContextMenu Style="{StaticResource YukinoContextMenuStyle}">
+                        <ContextMenu.Resources>
+                            <Style TargetType="MenuItem" BasedOn="{StaticResource YukinoMenuItemStyle}" />
+                            <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}"
+                                   TargetType="Separator"
+                                   BasedOn="{StaticResource YukinoMenuSeparatorStyle}" />
+                        </ContextMenu.Resources>
+                        <MenuItem Header="专注陪伴">
+                            <MenuItem x:Name="FocusFive" Header="5 分钟" Tag="5" Click="MenuItem_StartFocus_Click" />
+                            <MenuItem x:Name="FocusTwentyFive" Header="25 分钟" Tag="25" Click="MenuItem_StartFocus_Click" />
+                            <MenuItem x:Name="FocusCancel" Header="取消专注" IsEnabled="False" Click="MenuItem_CancelFocus_Click" />
+                        </MenuItem>
+                        <MenuItem x:Name="FormMenu" Header="换形态" SubmenuOpened="FormMenu_SubmenuOpened" />
+                        <Separator />
+                        <MenuItem Header="打招呼" Click="MenuItem_Greet_Click" />
+                        <MenuItem Header="摸摸头" Click="MenuItem_Head_Click" />
+                        <MenuItem Header="夸夸她" Click="MenuItem_Happy_Click" />
+                        <MenuItem Header="散散步" Click="MenuItem_Walk_Click" />
+                        <MenuItem Header="互动语音" IsCheckable="True" IsChecked="True" Click="MenuItem_Voice_Click" />
+                        <MenuItem Header="聊一句" Click="MenuItem_Chat_Click" />
+                        <Separator />
+                        <MenuItem Header="退出" Click="MenuItem_Exit_Click" />
+                    </ContextMenu>
+                </Image.ContextMenu>
+            </Image>
+        </Grid>
+
+        <Border x:Name="FocusBadge" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Margin="0,0,0,132" Padding="8,2" CornerRadius="8" Background="#EE294A49"
+                Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="FocusText" Foreground="White" FontSize="11" FontFamily="Microsoft YaHei UI" />
+        </Border>
+
+        <Border x:Name="SpeechBubble"
+                Visibility="Collapsed"
+                IsHitTestVisible="False"
+                MaxWidth="116"
+                Margin="4,6,4,0"
+                Padding="9,5"
+                Background="#F5FFFFFF"
+                BorderBrush="#50607080"
+                BorderThickness="1"
+                CornerRadius="8"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top">
+            <TextBlock x:Name="SpeechText"
+                       FontFamily="Yu Gothic UI, Microsoft YaHei UI"
+                       FontSize="13"
+                       Foreground="#253344"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>
